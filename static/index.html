@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手工肥皂制作课管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover, .tab-btn.active {
+            background: white;
+            color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-success {
+            background: #51cf66;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #fcc419;
+            color: #333;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .stats-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+        }
+
+        .stats-card h3 {
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .stats-value {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .stars {
+            color: #fcc419;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-cold { background: #74c0fc; color: #1864ab; }
+        .badge-hot { background: #ffa8a8; color: #c92a2a; }
+        .badge-transparent { background: #b2f2bb; color: #2b8a3e; }
+        .badge-milk { background: #ffec99; color: #e67700; }
+        .badge-oil { background: #da77f2; color: #862e9c; }
+
+        .section-title {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #333;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .message.success {
+            background: #d3f9d8;
+            color: #2b8a3e;
+            display: block;
+        }
+
+        .message.error {
+            background: #ffe3e3;
+            color: #c92a2a;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧼 手工肥皂制作课管理系统</h1>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('courses')">课程管理</button>
+            <button class="tab-btn" onclick="switchTab('enroll')">学员报名</button>
+            <button class="tab-btn" onclick="switchTab('attendance')">到课签到</button>
+            <button class="tab-btn" onclick="switchTab('reviews')">学员评价</button>
+            <button class="tab-btn" onclick="switchTab('stats')">课程统计</button>
+        </div>
+
+        <div id="courses" class="tab-content active">
+            <h2 class="section-title">课程管理</h2>
+            <div id="course-message" class="message"></div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>课程名称</label>
+                    <input type="text" id="course-name" placeholder="例如：薰衣草精油皂制作">
+                </div>
+                <div class="form-group">
+                    <label>配方类型</label>
+                    <select id="course-formula">
+                        <option value="冷制皂">冷制皂</option>
+                        <option value="热制皂">热制皂</option>
+                        <option value="透明皂">透明皂</option>
+                        <option value="牛奶皂">牛奶皂</option>
+                        <option value="精油皂">精油皂</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>最大人数</label>
+                    <input type="number" id="course-max" min="1" value="10">
+                </div>
+                <div class="form-group">
+                    <label>课时费（分）</label>
+                    <input type="number" id="course-fee" min="0" value="29900">
+                </div>
+                <div class="form-group">
+                    <label>日期时间</label>
+                    <input type="datetime-local" id="course-datetime">
+                </div>
+                <div class="form-group">
+                    <label>&nbsp;</label>
+                    <button class="btn btn-primary" onclick="addCourse()">添加课程</button>
+                </div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>课程名称</th>
+                        <th>配方类型</th>
+                        <th>最大人数</th>
+                        <th>课时费</th>
+                        <th>时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="courses-table"></tbody>
+            </table>
+        </div>
+
+        <div id="enroll" class="tab-content">
+            <h2 class="section-title">学员报名</h2>
+            <div id="enroll-message" class="message"></div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>选择课程</label>
+                    <select id="enroll-course"></select>
+                </div>
+                <div class="form-group">
+                    <label>学员姓名</label>
+                    <input type="text" id="student-name" placeholder="请输入姓名">
+                </div>
+                <div class="form-group">
+                    <label>手机号码</label>
+                    <input type="tel" id="student-phone" placeholder="请输入手机号">
+                </div>
+                <div class="form-group">
+                    <label>&nbsp;</label>
+                    <button class="btn btn-primary" onclick="enrollStudent()">报名</button>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 30px; margin-bottom: 15px; color: #333;">报名列表</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>课程</th>
+                        <th>学员姓名</th>
+                        <th>手机号</th>
+                    </tr>
+                </thead>
+                <tbody id="enrollments-table"></tbody>
+            </table>
+        </div>
+
+        <div id="attendance" class="tab-content">
+            <h2 class="section-title">到课签到</h2>
+            <div id="attendance-message" class="message"></div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>选择课程</label>
+                    <select id="attendance-course" onchange="loadEnrolledStudents()"></select>
+                </div>
+                <div class="form-group">
+                    <label>选择学员</label>
+                    <select id="attendance-student"></select>
+                </div>
+                <div class="form-group">
+                    <label>&nbsp;</label>
+                    <button class="btn btn-success" onclick="checkIn()">签到</button>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 30px; margin-bottom: 15px; color: #333;">签到记录</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>课程</th>
+                        <th>学员姓名</th>
+                        <th>签到时间</th>
+                    </tr>
+                </thead>
+                <tbody id="attendance-table"></tbody>
+            </table>
+        </div>
+
+        <div id="reviews" class="tab-content">
+            <h2 class="section-title">学员评价</h2>
+            <div id="review-message" class="message"></div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>选择课程</label>
+                    <select id="review-course" onchange="loadReviewedStudents()"></select>
+                </div>
+                <div class="form-group">
+                    <label>选择学员</label>
+                    <select id="review-student"></select>
+                </div>
+                <div class="form-group">
+                    <label>评分（1-5星）</label>
+                    <select id="review-rating">
+                        <option value="1">⭐ 1星</option>
+                        <option value="2">⭐⭐ 2星</option>
+                        <option value="3">⭐⭐⭐ 3星</option>
+                        <option value="4">⭐⭐⭐⭐ 4星</option>
+                        <option value="5" selected>⭐⭐⭐⭐⭐ 5星</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>&nbsp;</label>
+                    <button class="btn btn-warning" onclick="submitReview()">提交评价</button>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 30px; margin-bottom: 15px; color: #333;">评价列表</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>课程</th>
+                        <th>学员姓名</th>
+                        <th>评分</th>
+                    </tr>
+                </thead>
+                <tbody id="reviews-table"></tbody>
+            </table>
+        </div>
+
+        <div id="stats" class="tab-content">
+            <h2 class="section-title">课程统计</h2>
+            <div id="stats-container"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:4700/api';
+
+        let courses = [];
+        let students = [];
+        let enrollments = [];
+        let attendances = [];
+        let reviews = [];
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+            
+            if (tabName === 'courses') loadCourses();
+            if (tabName === 'enroll') loadEnrollments();
+            if (tabName === 'attendance') loadAttendance();
+            if (tabName === 'reviews') loadReviews();
+            if (tabName === 'stats') loadStats();
+        }
+
+        function showMessage(elementId, message, type) {
+            const el = document.getElementById(elementId);
+            el.textContent = message;
+            el.className = 'message ' + type;
+            setTimeout(() => {
+                el.className = 'message';
+            }, 3000);
+        }
+
+        function getFormulaBadgeClass(type) {
+            const map = {
+                '冷制皂': 'badge-cold',
+                '热制皂': 'badge-hot',
+                '透明皂': 'badge-transparent',
+                '牛奶皂': 'badge-milk',
+                '精油皂': 'badge-oil'
+            };
+            return map[type] || '';
+        }
+
+        function formatFee(fen) {
+            return '¥' + (fen / 100).toFixed(2);
+        }
+
+        function formatDateTime(dt) {
+            return new Date(dt).toLocaleString('zh-CN');
+        }
+
+        async function loadCourses() {
+            const res = await fetch(API_BASE + '/courses');
+            courses = await res.json();
+            
+            const tbody = document.getElementById('courses-table');
+            tbody.innerHTML = courses.map(c => `
+                <tr>
+                    <td>${c.id}</td>
+                    <td>${c.name}</td>
+                    <td><span class="badge ${getFormulaBadgeClass(c.formula_type)}">${c.formula_type}</span></td>
+                    <td>${c.max_students}</td>
+                    <td>${formatFee(c.fee)}</td>
+                    <td>${formatDateTime(c.date_time)}</td>
+                    <td><button class="btn btn-danger btn-small" onclick="deleteCourse(${c.id})">删除</button></td>
+                </tr>
+            `).join('');
+
+            updateCourseSelects();
+        }
+
+        async function addCourse() {
+            const name = document.getElementById('course-name').value;
+            const formula = document.getElementById('course-formula').value;
+            const max = parseInt(document.getElementById('course-max').value);
+            const fee = parseInt(document.getElementById('course-fee').value);
+            const datetime = document.getElementById('course-datetime').value;
+
+            if (!name || !datetime) {
+                showMessage('course-message', '请填写完整信息', 'error');
+                return;
+            }
+
+            const res = await fetch(API_BASE + '/courses', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name,
+                    formula_type: formula,
+                    max_students: max,
+                    fee,
+                    date_time: datetime
+                })
+            });
+
+            if (res.ok) {
+                showMessage('course-message', '课程添加成功！', 'success');
+                document.getElementById('course-name').value = '';
+                loadCourses();
+            } else {
+                showMessage('course-message', '添加失败: ' + await res.text(), 'error');
+            }
+        }
+
+        async function deleteCourse(id) {
+            if (!confirm('确定删除此课程吗？')) return;
+            
+            const res = await fetch(API_BASE + '/courses/' + id, { method: 'DELETE' });
+            if (res.ok) {
+                showMessage('course-message', '删除成功！', 'success');
+                loadCourses();
+            }
+        }
+
+        function updateCourseSelects() {
+            const options = courses.map(c => `<option value="${c.id}">${c.name} (${c.formula_type})</option>`).join('');
+            document.getElementById('enroll-course').innerHTML = options;
+            document.getElementById('attendance-course').innerHTML = options;
+            document.getElementById('review-course').innerHTML = options;
+        }
+
+        async function enrollStudent() {
+            const courseId = document.getElementById('enroll-course').value;
+            const name = document.getElementById('student-name').value;
+            const phone = document.getElementById('student-phone').value;
+
+            if (!name || !phone) {
+                showMessage('enroll-message', '请填写学员信息', 'error');
+                return;
+            }
+
+            let studentRes = await fetch(API_BASE + '/students', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, phone })
+            });
+
+            const student = await studentRes.json();
+
+            const enrollRes = await fetch(API_BASE + '/enrollments', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ course_id: parseInt(courseId), student_id: student.id })
+            });
+
+            if (enrollRes.ok) {
+                showMessage('enroll-message', '报名成功！', 'success');
+                document.getElementById('student-name').value = '';
+                document.getElementById('student-phone').value = '';
+                loadEnrollments();
+            } else {
+                showMessage('enroll-message', '报名失败: ' + await enrollRes.text(), 'error');
+            }
+        }
+
+        async function loadEnrollments() {
+            const res = await fetch(API_BASE + '/enrollments');
+            enrollments = await res.json();
+
+            const tbody = document.getElementById('enrollments-table');
+            tbody.innerHTML = enrollments.map(e => {
+                const course = courses.find(c => c.id === e.course_id);
+                return `
+                    <tr>
+                        <td>${e.id}</td>
+                        <td>${course ? course.name : '未知'}</td>
+                        <td>${e.student_name}</td>
+                        <td>${e.student_phone}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function loadEnrolledStudents() {
+            const courseId = document.getElementById('attendance-course').value;
+            const res = await fetch(API_BASE + '/enrollments?course_id=' + courseId);
+            const enrolled = await res.json();
+
+            const select = document.getElementById('attendance-student');
+            select.innerHTML = enrolled.map(e => 
+                `<option value="${e.student_id}">${e.student_name} (${e.student_phone})</option>`
+            ).join('');
+        }
+
+        async function checkIn() {
+            const courseId = parseInt(document.getElementById('attendance-course').value);
+            const studentId = parseInt(document.getElementById('attendance-student').value);
+
+            const res = await fetch(API_BASE + '/attendance', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ course_id: courseId, student_id: studentId })
+            });
+
+            if (res.ok) {
+                showMessage('attendance-message', '签到成功！', 'success');
+                loadAttendance();
+            } else {
+                showMessage('attendance-message', '签到失败: ' + await res.text(), 'error');
+            }
+        }
+
+        async function loadAttendance() {
+            const res = await fetch(API_BASE + '/attendance');
+            attendances = await res.json();
+
+            const tbody = document.getElementById('attendance-table');
+            tbody.innerHTML = attendances.map(a => {
+                const course = courses.find(c => c.id === a.course_id);
+                return `
+                    <tr>
+                        <td>${a.id}</td>
+                        <td>${course ? course.name : '未知'}</td>
+                        <td>${a.student_name}</td>
+                        <td>${formatDateTime(a.checkin_time)}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function loadReviewedStudents() {
+            const courseId = document.getElementById('review-course').value;
+            
+            const enrolledRes = await fetch(API_BASE + '/enrollments?course_id=' + courseId);
+            const enrolled = await enrolledRes.json();
+
+            const reviewedRes = await fetch(API_BASE + '/reviews?course_id=' + courseId);
+            const reviewed = await reviewedRes.json();
+            const reviewedIds = reviewed.map(r => r.student_id);
+
+            const notReviewed = enrolled.filter(e => !reviewedIds.includes(e.student_id));
+
+            const select = document.getElementById('review-student');
+            select.innerHTML = notReviewed.map(e => 
+                `<option value="${e.student_id}">${e.student_name} (${e.student_phone})</option>`
+            ).join('');
+        }
+
+        async function submitReview() {
+            const courseId = parseInt(document.getElementById('review-course').value);
+            const studentId = parseInt(document.getElementById('review-student').value);
+            const rating = parseInt(document.getElementById('review-rating').value);
+
+            const res = await fetch(API_BASE + '/reviews', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ course_id: courseId, student_id: studentId, rating })
+            });
+
+            if (res.ok) {
+                showMessage('review-message', '评价提交成功！', 'success');
+                loadReviews();
+                loadReviewedStudents();
+            } else {
+                showMessage('review-message', '评价失败: ' + await res.text(), 'error');
+            }
+        }
+
+        async function loadReviews() {
+            const res = await fetch(API_BASE + '/reviews');
+            reviews = await res.json();
+
+            const tbody = document.getElementById('reviews-table');
+            tbody.innerHTML = reviews.map(r => {
+                const course = courses.find(c => c.id === r.course_id);
+                return `
+                    <tr>
+                        <td>${r.id}</td>
+                        <td>${course ? course.name : '未知'}</td>
+                        <td>${r.student_name}</td>
+                        <td class="stars">${'⭐'.repeat(r.rating)}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function loadStats() {
+            const res = await fetch(API_BASE + '/course-stats');
+            const stats = await res.json();
+
+            const container = document.getElementById('stats-container');
+            container.innerHTML = stats.map(s => {
+                const course = courses.find(c => c.id === s.course_id);
+                if (!course) return '';
+                return `
+                    <div class="stats-card">
+                        <h3>${course.name} <span class="badge ${getFormulaBadgeClass(course.formula_type)}" style="background: rgba(255,255,255,0.3); color: white;">${course.formula_type}</span></h3>
+                        <div style="display: flex; gap: 40px;">
+                            <div>
+                                <div style="font-size: 0.9em; opacity: 0.9;">参与人数</div>
+                                <div class="stats-value">${s.participants} / ${course.max_students}</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 0.9em; opacity: 0.9;">平均评分</div>
+                                <div class="stats-value">${s.avg_rating.toFixed(1)} <span class="stars">⭐</span></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.onload = async function() {
+            await loadCourses();
+            loadEnrolledStudents();
+            loadReviewedStudents();
+        };
+    </script>
+</body>
+</html>
